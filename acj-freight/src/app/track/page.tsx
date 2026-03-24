@@ -1,0 +1,171 @@
+"use client";
+
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Search, Package, MapPin, Clock, CheckCircle2, Truck, Ship, FileCheck, ArrowRight } from "lucide-react";
+import PageHero from "@/components/ui/PageHero";
+import Container from "@/components/shared/Container";
+import Button from "@/components/ui/Button";
+
+const DEMO_TRACKING = {
+  trackingNumber: "ACJ-2026-001234",
+  status: "In Transit",
+  origin: "Shanghai, China",
+  destination: "Johannesburg, South Africa",
+  eta: "April 12, 2026",
+  method: "Sea Freight",
+  timeline: [
+    { status: "Booking Confirmed", date: "Mar 10, 2026", completed: true, icon: CheckCircle2 },
+    { status: "Cargo Collected", date: "Mar 14, 2026", completed: true, icon: Package },
+    { status: "In Transit", date: "Mar 18, 2026", completed: true, icon: Ship },
+    { status: "Customs Clearance", date: "Pending", completed: false, icon: FileCheck },
+    { status: "Out for Delivery", date: "Pending", completed: false, icon: Truck },
+    { status: "Delivered", date: "Pending", completed: false, icon: MapPin },
+  ],
+};
+
+function TrackContent() {
+  const searchParams = useSearchParams();
+  const initialId = searchParams.get("id") || "";
+  const [trackingNumber, setTrackingNumber] = useState(initialId);
+  const [result, setResult] = useState<typeof DEMO_TRACKING | null>(
+    initialId ? DEMO_TRACKING : null
+  );
+  const [notFound, setNotFound] = useState(false);
+
+  const handleTrack = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!trackingNumber.trim()) return;
+    setResult({ ...DEMO_TRACKING, trackingNumber: trackingNumber.trim() });
+    setNotFound(false);
+  };
+
+  return (
+    <>
+      <PageHero
+        title="Track Your Shipment"
+        subtitle="Enter your tracking number to see real-time status updates."
+      />
+
+      <section className="bg-offwhite section-padding">
+        <Container>
+          {/* Search */}
+          <div className="max-w-2xl mx-auto mb-12">
+            <form onSubmit={handleTrack} className="flex shadow-md rounded-xl overflow-hidden">
+              <div className="flex-1 relative">
+                <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-medium" />
+                <input
+                  type="text"
+                  placeholder="Enter your tracking number (e.g., ACJ-2026-001234)"
+                  value={trackingNumber}
+                  onChange={(e) => setTrackingNumber(e.target.value)}
+                  className="w-full pl-12 pr-4 py-4 text-base bg-white border-0 focus:outline-none focus:ring-0"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-8 bg-gold text-white font-semibold text-sm uppercase tracking-wider hover:bg-gold-dark transition-colors"
+              >
+                Track
+              </button>
+            </form>
+          </div>
+
+          {/* Results */}
+          {result && (
+            <div className="max-w-2xl mx-auto">
+              {/* Status Summary */}
+              <div className="bg-white rounded-2xl border border-light p-6 lg:p-8 mb-6">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 rounded-full bg-gold/10 flex items-center justify-center">
+                    <Package size={20} className="text-gold" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-charcoal">{result.trackingNumber}</p>
+                    <p className="text-sm text-warm">{result.method}</p>
+                  </div>
+                  <span className="ml-auto px-3 py-1 rounded-full bg-gold/10 text-gold text-xs font-semibold">
+                    {result.status}
+                  </span>
+                </div>
+
+                <div className="grid sm:grid-cols-3 gap-4 text-sm">
+                  <div className="bg-pale rounded-lg p-4">
+                    <p className="text-medium text-xs uppercase tracking-wide mb-1">Origin</p>
+                    <p className="font-medium text-charcoal">{result.origin}</p>
+                  </div>
+                  <div className="bg-pale rounded-lg p-4">
+                    <p className="text-medium text-xs uppercase tracking-wide mb-1">Destination</p>
+                    <p className="font-medium text-charcoal">{result.destination}</p>
+                  </div>
+                  <div className="bg-pale rounded-lg p-4">
+                    <p className="text-medium text-xs uppercase tracking-wide mb-1">ETA</p>
+                    <p className="font-medium text-charcoal flex items-center gap-1.5">
+                      <Clock size={14} className="text-gold" />
+                      {result.eta}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Timeline */}
+              <div className="bg-white rounded-2xl border border-light p-6 lg:p-8">
+                <h3 className="font-semibold text-charcoal mb-6">Shipment Timeline</h3>
+                <div className="space-y-0">
+                  {result.timeline.map((step, i) => {
+                    const Icon = step.icon;
+                    return (
+                      <div key={step.status} className="flex gap-4">
+                        <div className="flex flex-col items-center">
+                          <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                            step.completed ? "bg-gold/15" : "bg-pale"
+                          }`}>
+                            <Icon size={16} className={step.completed ? "text-gold" : "text-medium"} />
+                          </div>
+                          {i < result.timeline.length - 1 && (
+                            <div className={`w-[2px] flex-1 my-1 ${step.completed ? "bg-gold/30" : "bg-light"}`} />
+                          )}
+                        </div>
+                        <div className="pb-6">
+                          <p className={`font-medium text-sm ${step.completed ? "text-charcoal" : "text-medium"}`}>
+                            {step.status}
+                          </p>
+                          <p className="text-xs text-medium">{step.date}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {notFound && (
+            <div className="max-w-md mx-auto text-center bg-white rounded-2xl border border-light p-10">
+              <Package size={40} className="mx-auto mb-4 text-medium" />
+              <h3 className="font-semibold text-charcoal mb-2">Tracking Number Not Found</h3>
+              <p className="text-sm text-warm mb-6">
+                We couldn't find a shipment with that tracking number. Please double-check and try again.
+              </p>
+              <Button href="/contact" variant="secondary">
+                Contact Support <ArrowRight size={14} />
+              </Button>
+            </div>
+          )}
+        </Container>
+      </section>
+    </>
+  );
+}
+
+export default function TrackPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="text-medium">Loading...</div>
+      </div>
+    }>
+      <TrackContent />
+    </Suspense>
+  );
+}

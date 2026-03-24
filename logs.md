@@ -5,7 +5,7 @@
 A modern, sophisticated, high-converting freight forwarding website with a white-and-gold luxury visual identity.
 
 ## Current Objective
-Complete `plan.md` — the full website strategy and build plan covering all 12 pages, design system, tech stack, and conversion strategy.
+Full front-end implementation complete and building successfully. Ready for visual QA and backend integration.
 
 ## Repository Info
 - **Location**: `/root`
@@ -17,52 +17,59 @@ Complete `plan.md` — the full website strategy and build plan covering all 12 
 ## Environment / Setup Notes
 - Platform: Linux
 - Shell: bash
-- Planned stack: Next.js 15, TypeScript, Tailwind CSS 4, Sanity CMS, Framer Motion, Vercel
+- Node.js 20 LTS installed via NodeSource
+- Stack: Next.js 16.2.1, TypeScript, Tailwind CSS 4, Framer Motion, React Hook Form + Zod, Lucide React
+- Fonts: Playfair Display (serif headings) + Inter (sans-serif body)
 
 ## Work Log
 
 ### 2026-03-24 — Session 1: Project Bootstrap
-- Checked `/root` — no Git repo, no `logs.md`
 - Initialized Git repository
 - Created `logs.md`
 - Configured git user: ACJ Freight Forwarding <acjfreightforwarding@gmail.com>
 - **Commit**: `0f31aa2` — "Initialize project: add logs.md for project tracking"
-- **Files changed**: `logs.md` (created)
-- **Decisions**: Use `master` as default branch
 
 ### 2026-03-24 — Session 1: Strategy & Plan Document
-- Created `plan.md` — comprehensive website strategy and build plan
-- **Covers all 10 requested deliverables:**
-  1. Executive summary
-  2. Full page-by-page breakdown (all 12 pages)
-  3. Homepage wireframe structure (ASCII)
-  4. Design direction (colors, typography, spacing, buttons, cards, shadows)
-  5. Feature list (28 features, prioritized P0–P3)
-  6. Content section outline (per-page content needs)
-  7. UI/UX recommendations (header, nav, animations, forms, responsive)
-  8. Tech stack (Next.js 15, Tailwind 4, Sanity, Vercel, Resend)
-  9. Conversion strategy (CTA placement map, flow, principles)
-  10. Premium differentiation (10 specific touches)
-- Includes: Tailwind config, project folder structure, implementation phases, form architecture, tracking architecture, SEO strategy, security practices
-- **Files changed**: `plan.md` (created), `logs.md` (updated)
-- **Decisions**:
-  - Next.js 15 App Router over Pages Router (better SEO, server components)
-  - Sanity over Strapi (hosted, no server management, real-time)
-  - Playfair Display + Inter font pairing (premium serif + clean sans)
-  - Gold (#C9A84C) as accent only, never as large background fill
-  - 4-phase build: Foundation → Core Pages → Functional Pages → Polish & Launch
+- Created `plan.md` — comprehensive website strategy and build plan (750+ lines)
+- Covers all 10 deliverables: executive summary, 12-page breakdown, wireframe, design system, features, content outline, UX recs, tech stack, conversion strategy, premium differentiation
+- Created `.gitignore` for Next.js/Node/Sanity/Vercel
+- **Commit**: `e636790` — "Add website strategy, build plan, and gitignore"
+
+### 2026-03-24 — Sessions 2-4: Full Front-End Implementation
+- Scaffolded Next.js project in `/root/acj-freight/`
+- Built complete design system in `globals.css` using Tailwind v4 `@theme inline` tokens
+- **49 source files created:**
+  - **Layout (4)**: Header (scroll-aware sticky), Footer (4-column), AnnouncementBar (dismissible), FloatingButtons (WhatsApp + back-to-top)
+  - **Sections (7)**: Hero (animated, dark gradient), TrustBar (animated counters), ServicesGrid (4x2), WhyChooseUs (split layout), ProcessFlow (5-step horizontal/vertical), Testimonials (carousel), CTABanner (reusable)
+  - **UI Components (7)**: Button (4 variants), Input, Select, Textarea, Accordion, FileUpload (drag-and-drop), PageHero
+  - **Shared (4)**: AnimateOnScroll (Framer Motion), CounterAnimation, Container, SectionHeading
+  - **Social Icons (1)**: Custom SVG icons (Facebook, Instagram, LinkedIn, Twitter) — lucide-react removed brand icons
+  - **Forms (3)**: BookingForm (multi-section), ContactForm, PaymentUploadForm (with file upload)
+  - **Pages (12)**: Home, About, Services, Book, Track, Rates, Importing Guide, Upload Payment, Reviews, FAQs, Contact, Why Choose Us
+  - **API Routes (4)**: /api/booking, /api/contact, /api/upload-payment, /api/track (all with Zod validation, TODO: Resend email + Sanity storage)
+  - **Libs (2)**: constants.ts (all site data), validation.ts (Zod schemas)
+  - **Other (1)**: not-found.tsx (custom 404)
+
+### 2026-03-24 — Session 5: Build Verification & Bug Fixes
+- **Issue 1**: `@utility` nested inside `@media` — Tailwind v4 doesn't allow this. Fixed by nesting `@media` inside `@utility` instead.
+- **Issue 2**: `Facebook`, `Instagram`, `Linkedin`, `Twitter` icons missing from lucide-react (brand icons removed). Created `SocialIcons.tsx` with custom SVG icons.
+- **Issue 3**: `useSearchParams()` in Track page without Suspense boundary. Wrapped in `<Suspense>`.
+- **Build result**: All 19 routes compiled successfully with 0 errors.
 
 ## Issues / Blockers
 - No remote repository configured yet
-- `.gitignore` needs to be created before adding project code
+- API routes have TODO items for Resend email integration and Sanity CMS storage
 - Actual business content (copy, images, testimonials) needed from ACJ
+- No real tracking backend — demo data only
 
 ## Next Steps
-1. Review and approve `plan.md`
-2. Create `.gitignore`
-3. Commit plan.md and .gitignore
-4. Set up remote repository (GitHub)
-5. Begin Phase 1: Project scaffolding (Next.js, Tailwind, TypeScript)
+1. Commit all front-end code to git
+2. Visual QA — run `npm run dev` and test all pages
+3. Set up remote repository (GitHub)
+4. Backend integration (Resend email, Sanity CMS)
+5. Real images and business copy
+6. SEO metadata refinement
+7. Deploy to Vercel
 
 ## Resume From Here
-`plan.md` created with full website strategy. Awaiting review/approval before committing and starting implementation. Next action: create `.gitignore`, commit `plan.md`, and begin project scaffolding.
+Full front-end build passes (19/19 routes, 0 errors). All code is uncommitted in `acj-freight/`. Next: commit, then visual QA with dev server.
