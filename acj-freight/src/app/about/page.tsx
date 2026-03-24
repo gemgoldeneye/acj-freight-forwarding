@@ -36,7 +36,7 @@ const values = [
 const milestones = [
   { year: "2014", title: "Founded", description: "ACJ Freight Forwarding established with a commitment to premium logistics." },
   { year: "2016", title: "Regional Expansion", description: "Expanded operations to cover 5+ countries with dedicated partner networks." },
-  { year: "018", title: "500th Shipment", description: "Reached a milestone of 500 successful shipments with zero major claims." },
+  { year: "2018", title: "500th Shipment", description: "Reached a milestone of 500 successful shipments with zero major claims." },
   { year: "2020", title: "Digital Transformation", description: "Launched online booking and real-time shipment tracking for all clients." },
   { year: "2023", title: "15+ Countries", description: "Now serving clients across 15+ countries with sea and air freight solutions." },
   { year: "2026", title: "Premium Rebrand", description: "Unveiled our new premium brand identity and enhanced digital platform." },

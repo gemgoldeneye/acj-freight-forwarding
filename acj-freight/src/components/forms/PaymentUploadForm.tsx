@@ -2,42 +2,35 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Send, Loader2, CheckCircle2 } from "lucide-react";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import FileUpload from "@/components/ui/FileUpload";
 import Button from "@/components/ui/Button";
-
-interface PaymentFormData {
-  fullName: string;
-  email: string;
-  phone: string;
-  bookingRef: string;
-  paymentMethod: string;
-  amount: string;
-  paymentDate: string;
-  notes: string;
-}
+import { paymentSchema, type PaymentData } from "@/lib/validation";
 
 export default function PaymentUploadForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<PaymentFormData>();
+  } = useForm<PaymentData>({ resolver: zodResolver(paymentSchema) });
 
-  const onSubmit = async (data: PaymentFormData) => {
+  const onSubmit = async (data: PaymentData) => {
     if (!file) {
       setFileError("Please upload your proof of payment");
       return;
     }
     setFileError("");
     setSubmitting(true);
+    setSubmitError("");
     try {
       const formData = new FormData();
       Object.entries(data).forEach(([key, value]) => formData.append(key, value));
@@ -47,9 +40,13 @@ export default function PaymentUploadForm() {
         method: "POST",
         body: formData,
       });
-      if (res.ok) setSubmitted(true);
+      if (res.ok) {
+        setSubmitted(true);
+      } else {
+        setSubmitError("Something went wrong. Please try again or contact us directly.");
+      }
     } catch {
-      // Handle error
+      setSubmitError("Unable to submit. Please check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -150,6 +147,9 @@ export default function PaymentUploadForm() {
       />
 
       <div>
+        {submitError && (
+          <p className="text-sm text-error bg-error/10 border border-error/20 rounded-lg px-4 py-3 mb-4">{submitError}</p>
+        )}
         <p className="text-xs text-medium mb-4">
           Accepted formats: PDF, JPG, PNG. Maximum file size: 10MB.
         </p>

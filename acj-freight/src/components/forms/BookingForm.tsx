@@ -2,50 +2,40 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Send, Loader2, CheckCircle2 } from "lucide-react";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
-
-interface BookingFormData {
-  fullName: string;
-  email: string;
-  phone: string;
-  company: string;
-  originCountry: string;
-  originCity: string;
-  destinationCountry: string;
-  destinationCity: string;
-  cargoType: string;
-  weight: string;
-  packages: string;
-  serviceType: string;
-  urgency: string;
-  insurance: string;
-  notes: string;
-}
+import { bookingSchema, type BookingData } from "@/lib/validation";
 
 export default function BookingForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<BookingFormData>();
+  } = useForm<BookingData>({ resolver: zodResolver(bookingSchema) });
 
-  const onSubmit = async (data: BookingFormData) => {
+  const onSubmit = async (data: BookingData) => {
     setSubmitting(true);
+    setSubmitError("");
     try {
       const res = await fetch("/api/booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      if (res.ok) setSubmitted(true);
+      if (res.ok) {
+        setSubmitted(true);
+      } else {
+        setSubmitError("Something went wrong. Please try again or contact us directly.");
+      }
     } catch {
-      // Handle error
+      setSubmitError("Unable to submit. Please check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -216,6 +206,9 @@ export default function BookingForm() {
 
       {/* Submit */}
       <div>
+        {submitError && (
+          <p className="text-sm text-error bg-error/10 border border-error/20 rounded-lg px-4 py-3 mb-4">{submitError}</p>
+        )}
         <p className="text-xs text-medium mb-4">
           By submitting this form, you agree to be contacted by ACJ Freight Forwarding regarding your shipment inquiry.
         </p>

@@ -2,40 +2,40 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Send, Loader2, CheckCircle2 } from "lucide-react";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
-
-interface ContactFormData {
-  fullName: string;
-  email: string;
-  phone: string;
-  subject: string;
-  message: string;
-}
+import { contactSchema, type ContactData } from "@/lib/validation";
 
 export default function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ContactFormData>();
+  } = useForm<ContactData>({ resolver: zodResolver(contactSchema) });
 
-  const onSubmit = async (data: ContactFormData) => {
+  const onSubmit = async (data: ContactData) => {
     setSubmitting(true);
+    setSubmitError("");
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      if (res.ok) setSubmitted(true);
+      if (res.ok) {
+        setSubmitted(true);
+      } else {
+        setSubmitError("Something went wrong. Please try again or contact us directly.");
+      }
     } catch {
-      // Handle error
+      setSubmitError("Unable to submit. Please check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -100,6 +100,9 @@ export default function ContactForm() {
         {...register("message", { required: "Message is required" })}
         error={errors.message?.message}
       />
+      {submitError && (
+        <p className="text-sm text-error bg-error/10 border border-error/20 rounded-lg px-4 py-3 mb-4">{submitError}</p>
+      )}
       <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
         {submitting ? (
           <>

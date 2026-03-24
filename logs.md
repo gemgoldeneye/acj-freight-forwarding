@@ -56,20 +56,35 @@ Full front-end implementation complete and building successfully. Ready for visu
 - **Issue 3**: `useSearchParams()` in Track page without Suspense boundary. Wrapped in `<Suspense>`.
 - **Build result**: All 19 routes compiled successfully with 0 errors.
 
+### 2026-03-24 — Session 6: Code QA & Bug Fixes
+- Ran comprehensive code-level QA review (18 issues identified)
+- **Fix 1**: Year typo in About page milestones — "018" → "2018"
+- **Fix 2**: Accessibility — connected all form labels to inputs via `htmlFor`/`id` using `useId()` in Input, Select, and Textarea components
+- **Fix 3**: Form validation — connected Zod schemas to all 3 forms (BookingForm, ContactForm, PaymentUploadForm) via `zodResolver` from `@hookform/resolvers/zod`
+- **Fix 4**: Form error handling — added user-visible error messages when API calls fail (previously empty catch blocks)
+- **Fix 5**: SEO metadata — added `layout.tsx` with metadata exports for Track and FAQs pages (client components that couldn't export metadata directly)
+- **Fix 6**: Created Privacy Policy (`/privacy`) and Terms & Conditions (`/terms`) pages — previously dead links in footer
+- **Fix 7**: Changed non-functional "Download Checklist PDF" button to "Request Checklist PDF" linking to contact page
+- **Fix 8**: Replaced "Map coming soon" placeholder with a Google Maps search link
+- **Fix 9**: Removed empty `/api/quote` directory
+- **Build result**: 21 routes compiled successfully with 0 errors (19 original + 2 new pages)
+
 ## Issues / Blockers
 - No remote repository configured yet
 - API routes have TODO items for Resend email integration and Sanity CMS storage
 - Actual business content (copy, images, testimonials) needed from ACJ
 - No real tracking backend — demo data only
+- Social media links are still placeholder `#` values — need real URLs
+- Contact info (phone, email, address) is placeholder — need real business details
 
 ## Next Steps
-1. Commit all front-end code to git
-2. Visual QA — run `npm run dev` and test all pages
-3. Set up remote repository (GitHub)
-4. Backend integration (Resend email, Sanity CMS)
-5. Real images and business copy
-6. SEO metadata refinement
+1. ~~Commit all front-end code to git~~ ✓
+2. ~~Visual/code QA~~ ✓ (code QA done; visual QA with dev server still recommended)
+3. Commit QA fixes
+4. Set up remote repository (GitHub)
+5. Backend integration (Resend email, Sanity CMS)
+6. Real images, business copy, contact info, social links
 7. Deploy to Vercel
 
 ## Resume From Here
-Full front-end build passes (19/19 routes, 0 errors). All code is uncommitted in `acj-freight/`. Next: commit, then visual QA with dev server.
+QA fixes applied and build passes (21/21 routes, 0 errors). Changes are uncommitted. Next: commit QA fixes, then set up GitHub remote.

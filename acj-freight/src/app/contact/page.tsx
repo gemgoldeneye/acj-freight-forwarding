@@ -133,10 +133,15 @@ export default function ContactPage() {
 
                 {/* Map placeholder */}
                 <div id="map" className="bg-cream rounded-xl border border-light h-56 flex items-center justify-center mb-6">
-                  <div className="text-center">
-                    <MapPin size={28} className="mx-auto mb-2 text-gold/50" />
-                    <p className="text-sm text-medium">Map coming soon</p>
-                  </div>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(COMPANY_INFO.address)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-center group"
+                  >
+                    <MapPin size={28} className="mx-auto mb-2 text-gold/50 group-hover:text-gold transition-colors" />
+                    <p className="text-sm text-medium group-hover:text-gold transition-colors">View on Google Maps</p>
+                  </a>
                 </div>
 
                 {/* Social */}

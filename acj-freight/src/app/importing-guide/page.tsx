@@ -159,8 +159,8 @@ export default function ImportingGuidePage() {
                 ))}
               </div>
               <div className="mt-6">
-                <Button variant="secondary">
-                  <Download size={16} /> Download Checklist PDF
+                <Button href="/contact" variant="secondary">
+                  <Download size={16} /> Request Checklist PDF
                 </Button>
               </div>
             </AnimateOnScroll>
