@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Build
+dist/
+build/
+
+# Environment
+.env
+.env.local
+.env.production
+.env.development
+
+# System
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Shell / config (root dotfiles)
+.bash_history
+.bashrc
+.profile
+.cache/
+.local/
+.ssh/
+.claude/
+.claude.json
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Vercel
+.vercel
+
+# Sanity
+.sanity/
+
+# TypeScript
+*.tsbuildinfo
