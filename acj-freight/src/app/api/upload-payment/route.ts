@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendPaymentNotification } from "@/lib/email";
 
 export async function POST(request: Request) {
   try {
@@ -11,6 +12,7 @@ export async function POST(request: Request) {
     const paymentMethod = formData.get("paymentMethod") as string;
     const amount = formData.get("amount") as string;
     const paymentDate = formData.get("paymentDate") as string;
+    const notes = formData.get("notes") as string;
     const file = formData.get("file") as File | null;
 
     if (!fullName || !email || !bookingRef || !file) {
@@ -37,9 +39,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // TODO: Upload file to Vercel Blob or Cloudinary
-    // TODO: Send email notification via Resend
-    console.log("Payment proof received:", {
+    // TODO: Upload file to Vercel Blob or Cloudinary for persistent storage
+    // For now, file data is received but not stored — email notification is sent
+
+    await sendPaymentNotification({
       fullName,
       email,
       phone,
@@ -48,14 +51,15 @@ export async function POST(request: Request) {
       amount,
       paymentDate,
       fileName: file.name,
-      fileSize: file.size,
+      notes,
     });
 
     return NextResponse.json(
       { success: true, message: "Payment proof received" },
       { status: 200 }
     );
-  } catch {
+  } catch (error) {
+    console.error("Payment upload API error:", error);
     return NextResponse.json(
       { success: false, message: "Internal server error" },
       { status: 500 }

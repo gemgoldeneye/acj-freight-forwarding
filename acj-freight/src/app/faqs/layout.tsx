@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { FAQS } from "@/lib/constants";
+import { getFAQPageSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
@@ -7,5 +9,15 @@ export const metadata: Metadata = {
 };
 
 export default function FAQsLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(getFAQPageSchema(FAQS.map((f) => ({ question: f.question, answer: f.answer })))),
+        }}
+      />
+      {children}
+    </>
+  );
 }

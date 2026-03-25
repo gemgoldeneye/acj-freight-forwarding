@@ -6,6 +6,7 @@ import Container from "@/components/shared/Container";
 import AnimateOnScroll from "@/components/shared/AnimateOnScroll";
 import ContactForm from "@/components/forms/ContactForm";
 import { COMPANY_INFO } from "@/lib/constants";
+import { getLocalBusinessSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -47,6 +48,10 @@ const contactMethods = [
 export default function ContactPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(getLocalBusinessSchema()) }}
+      />
       <PageHero
         title="Get In Touch"
         subtitle="We're here to help with all your freight and logistics needs."

@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
 import { bookingSchema } from "@/lib/validation";
+import { sendBookingNotification } from "@/lib/email";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const data = bookingSchema.parse(body);
 
-    // TODO: Send email notification via Resend
-    // TODO: Store in Sanity or database
-    console.log("Booking request received:", data);
+    await sendBookingNotification(data);
 
     return NextResponse.json(
       { success: true, message: "Booking request received" },
@@ -21,6 +20,7 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    console.error("Booking API error:", error);
     return NextResponse.json(
       { success: false, message: "Internal server error" },
       { status: 500 }

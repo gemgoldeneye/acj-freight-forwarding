@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { contactSchema } from "@/lib/validation";
+import { sendContactNotification } from "@/lib/email";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const data = contactSchema.parse(body);
 
-    // TODO: Send email notification via Resend
-    console.log("Contact form received:", data);
+    await sendContactNotification(data);
 
     return NextResponse.json(
       { success: true, message: "Message sent successfully" },
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    console.error("Contact API error:", error);
     return NextResponse.json(
       { success: false, message: "Internal server error" },
       { status: 500 }

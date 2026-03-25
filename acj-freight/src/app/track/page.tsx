@@ -2,42 +2,75 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, Package, MapPin, Clock, CheckCircle2, Truck, Ship, FileCheck, ArrowRight } from "lucide-react";
+import { Search, Package, MapPin, Clock, CheckCircle2, Truck, Ship, FileCheck, ArrowRight, Loader2 } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import Container from "@/components/shared/Container";
 import Button from "@/components/ui/Button";
 
-const DEMO_TRACKING = {
-  trackingNumber: "ACJ-2026-001234",
-  status: "In Transit",
-  origin: "Shanghai, China",
-  destination: "Johannesburg, South Africa",
-  eta: "April 12, 2026",
-  method: "Sea Freight",
-  timeline: [
-    { status: "Booking Confirmed", date: "Mar 10, 2026", completed: true, icon: CheckCircle2 },
-    { status: "Cargo Collected", date: "Mar 14, 2026", completed: true, icon: Package },
-    { status: "In Transit", date: "Mar 18, 2026", completed: true, icon: Ship },
-    { status: "Customs Clearance", date: "Pending", completed: false, icon: FileCheck },
-    { status: "Out for Delivery", date: "Pending", completed: false, icon: Truck },
-    { status: "Delivered", date: "Pending", completed: false, icon: MapPin },
-  ],
+const STEP_ICONS: Record<string, typeof Package> = {
+  "Booking Confirmed": CheckCircle2,
+  "Cargo Collected": Package,
+  "In Transit": Ship,
+  "Customs Clearance": FileCheck,
+  "Out for Delivery": Truck,
+  "Delivered": MapPin,
 };
+
+interface TrackingStep {
+  status: string;
+  date: string;
+  completed: boolean;
+}
+
+interface ShipmentResult {
+  trackingNumber: string;
+  status: string;
+  origin: string;
+  destination: string;
+  eta: string;
+  method: string;
+  timeline: TrackingStep[];
+}
 
 function TrackContent() {
   const searchParams = useSearchParams();
   const initialId = searchParams.get("id") || "";
   const [trackingNumber, setTrackingNumber] = useState(initialId);
-  const [result, setResult] = useState<typeof DEMO_TRACKING | null>(
-    initialId ? DEMO_TRACKING : null
-  );
+  const [result, setResult] = useState<ShipmentResult | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleTrack = (e: React.FormEvent) => {
+  const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!trackingNumber.trim()) return;
-    setResult({ ...DEMO_TRACKING, trackingNumber: trackingNumber.trim() });
+
+    setLoading(true);
     setNotFound(false);
+    setError("");
+    setResult(null);
+
+    try {
+      const res = await fetch("/api/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trackingNumber: trackingNumber.trim() }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setResult(data.data);
+      } else if (res.status === 404) {
+        setNotFound(true);
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
+    } catch {
+      setError("Unable to track shipment. Please check your connection.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -64,11 +97,15 @@ function TrackContent() {
               </div>
               <button
                 type="submit"
-                className="px-8 bg-gold text-white font-semibold text-sm uppercase tracking-wider hover:bg-gold-dark transition-colors"
+                disabled={loading}
+                className="px-8 bg-gold text-white font-semibold text-sm uppercase tracking-wider hover:bg-gold-dark transition-colors disabled:opacity-60"
               >
-                Track
+                {loading ? <Loader2 size={18} className="animate-spin" /> : "Track"}
               </button>
             </form>
+            {error && (
+              <p className="text-sm text-error mt-3 text-center">{error}</p>
+            )}
           </div>
 
           {/* Results */}
@@ -84,7 +121,11 @@ function TrackContent() {
                     <p className="font-semibold text-charcoal">{result.trackingNumber}</p>
                     <p className="text-sm text-warm">{result.method}</p>
                   </div>
-                  <span className="ml-auto px-3 py-1 rounded-full bg-gold/10 text-gold text-xs font-semibold">
+                  <span className={`ml-auto px-3 py-1 rounded-full text-xs font-semibold ${
+                    result.status === "Delivered"
+                      ? "bg-success/10 text-success"
+                      : "bg-gold/10 text-gold"
+                  }`}>
                     {result.status}
                   </span>
                 </div>
@@ -113,7 +154,7 @@ function TrackContent() {
                 <h3 className="font-semibold text-charcoal mb-6">Shipment Timeline</h3>
                 <div className="space-y-0">
                   {result.timeline.map((step, i) => {
-                    const Icon = step.icon;
+                    const Icon = STEP_ICONS[step.status] || Package;
                     return (
                       <div key={step.status} className="flex gap-4">
                         <div className="flex flex-col items-center">
@@ -145,7 +186,7 @@ function TrackContent() {
               <Package size={40} className="mx-auto mb-4 text-medium" />
               <h3 className="font-semibold text-charcoal mb-2">Tracking Number Not Found</h3>
               <p className="text-sm text-warm mb-6">
-                We couldn't find a shipment with that tracking number. Please double-check and try again.
+                We couldn&apos;t find a shipment with that tracking number. Please double-check and try again, or contact us for assistance.
               </p>
               <Button href="/contact" variant="secondary">
                 Contact Support <ArrowRight size={14} />
